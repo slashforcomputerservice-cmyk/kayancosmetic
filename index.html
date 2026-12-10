@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><script>(function(){
+function slug(s){
+  try{return s.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu,'').replace(/\s+/g,'-');}
+  catch(e){return s.trim().toLowerCase().replace(/[^a-z0-9\s_-]/g,'').replace(/\s+/g,'-');}
+}
+function findHashTarget(hash){
+  if(!hash||hash==='#')return null;
+  var raw=hash.charAt(0)==='#'?hash.slice(1):hash;
+  var dec=raw;
+  try{dec=decodeURIComponent(raw);}catch(e){}
+  var el=document.getElementById(raw)||document.getElementById(dec);
+  if(el)return el;
+  try{
+    if(typeof CSS!=='undefined'&&CSS.escape){
+      el=document.querySelector('[name="'+CSS.escape(raw)+'"]')||
+         document.querySelector('[name="'+CSS.escape(dec)+'"]');
+    }else{
+      var named=document.getElementsByName(raw);
+      if(named&&named.length>0)return named[0];
+    }
+  }catch(e){}
+  if(el)return el;
+  var targetSlug=slug(dec);
+  if(targetSlug){
+    var headings=document.querySelectorAll('h1,h2,h3,h4,h5,h6');
+    for(var i=0;i<headings.length;i++){
+      if(slug(headings[i].textContent||'')===targetSlug)return headings[i];
+    }
+  }
+  return null;
+}
+function getInPageHash(a,href){
+  if(href.charAt(0)==='#')return href;
+  try{
+    var u=new URL(href,window.location.href);
+    if(u.hash&&u.origin===window.location.origin&&u.pathname===window.location.pathname){
+      return u.hash;
+    }
+  }catch(e){}
+  return null;
+}
+function findAnchor(target){
+  var el=target instanceof Element?target:(target&&target.parentElement?target.parentElement:null);
+  return el&&typeof el.closest==='function'?el.closest('a'):null;
+}
+function configureAnchor(a){
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  if(getInPageHash(a,href)!==null)return;
+  var t=a.getAttribute('target');
+  if(!t||t.toLowerCase()!=='_blank'){a.setAttribute('target','_blank');}
+  if(!a.getAttribute('rel')){a.setAttribute('rel','noopener noreferrer');}
+}
+function configureAllAnchors(){
+  var anchors=document.querySelectorAll('a[href]');
+  for(var i=0;i<anchors.length;i++){configureAnchor(anchors[i]);}
+}
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',configureAllAnchors,{once:true});
+}else{
+  configureAllAnchors();
+}
+document.addEventListener('click',function(event){
+  var a=findAnchor(event.target);
+  if(a)configureAnchor(a);
+},{capture:true});
+document.addEventListener('click',function(event){
+  if(event.defaultPrevented)return;
+  var a=findAnchor(event.target);
+  if(!a)return;
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  var hash=getInPageHash(a,href);
+  if(hash===null)return;
+  event.preventDefault();
+  if(hash==='#'){window.scrollTo({top:0,behavior:'smooth'});return;}
+  var targetEl=findHashTarget(hash);
+  if(targetEl){targetEl.scrollIntoView({behavior:'smooth',block:'start'});}
+});
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kayan Cosmetic | كيان لمستحضرات التجميل</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Cairo for Arabic, Dancing Script & Poppins for Brand Identity -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&amp;family=Dancing+Script:wght@700&amp;family=Poppins:wght@400;600&amp;display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome for Official Social & Payment Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- QRCode.js for generating printable QR code -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #fff5f7 0%, #ffe4ec 50%, #fdf2f8 100%);
+            min-height: 100vh;
+            color: #2d1b24;
+            overflow-x: hidden;
+        }
+
+        .brand-script {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        .font-en {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* Soft floating decorative blobs */
+        .bg-blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(60px);
+            z-index: 0;
+            opacity: 0.55;
+            pointer-events: none;
+        }
+
+        /* Glassmorphism Card Effect */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(244, 114, 182, 0.22);
+            box-shadow: 0 8px 25px -5px rgba(219, 39, 119, 0.08);
+            transition: all 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 30px -5px rgba(219, 39, 119, 0.16);
+            border-color: rgba(236, 72, 153, 0.45);
+        }
+
+        .glass-card:active {
+            transform: scale(0.98);
+        }
+
+        /* Product Showcase Card Styling */
+        .product-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 1.25rem;
+            border: 1.5px solid rgba(251, 207, 232, 0.85);
+            box-shadow: 0 10px 25px -8px rgba(190, 24, 93, 0.18);
+            transition: transform 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 32px -8px rgba(190, 24, 93, 0.28);
+        }
+
+        .product-card img {
+            transition: transform 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .product-card:hover img {
+            transform: scale(1.08);
+        }
+
+        /* Subtle entrance animation */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-up {
+            animation: fadeUp 0.55s ease-out forwards;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #fff5f7;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #f472b6;
+            border-radius: 9999px;
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.bottom-5{bottom:1.25rem}.bottom-\[-60px\]{bottom:-60px}.left-1\/2{left:50%}.left-\[-60px\]{left:-60px}.right-\[-60px\]{right:-60px}.top-\[-40px\]{top:-40px}.z-10{z-index:10}.z-50{z-index:50}.col-span-2{grid-column:span 2 / span 2}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-2\.5{margin-bottom:0.625rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.mb-7{margin-bottom:1.75rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-1\.5{margin-top:0.375rem}.mt-2{margin-top:0.5rem}.mt-8{margin-top:2rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-11{height:2.75rem}.h-32{height:8rem}.h-36{height:9rem}.h-40{height:10rem}.h-72{height:18rem}.h-8{height:2rem}.h-80{height:20rem}.h-full{height:100%}.max-h-\[90vh\]{max-height:90vh}.w-11{width:2.75rem}.w-32{width:8rem}.w-72{width:18rem}.w-8{width:2rem}.w-80{width:20rem}.w-fit{width:-moz-fit-content;width:fit-content}.w-full{width:100%}.min-w-0{min-width:0px}.max-w-md{max-width:28rem}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.translate-y-3{--tw-translate-y:0.75rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-3\.5{gap:0.875rem}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-4{border-width:4px}.border-b{border-bottom-width:1px}.border-dashed{border-style:dashed}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-gray-100{--tw-border-opacity:1;border-color:rgb(243 244 246 / var(--tw-border-opacity, 1))}.border-gray-300{--tw-border-opacity:1;border-color:rgb(209 213 219 / var(--tw-border-opacity, 1))}.border-pink-100{--tw-border-opacity:1;border-color:rgb(252 231 243 / var(--tw-border-opacity, 1))}.border-pink-200{--tw-border-opacity:1;border-color:rgb(251 207 232 / var(--tw-border-opacity, 1))}.border-pink-200\/70{border-color:rgb(251 207 232 / 0.7)}.border-pink-200\/80{border-color:rgb(251 207 232 / 0.8)}.bg-amber-400\/95{background-color:rgb(251 191 36 / 0.95)}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-black\/50{background-color:rgb(0 0 0 / 0.5)}.bg-blue-50{--tw-bg-opacity:1;background-color:rgb(239 246 255 / var(--tw-bg-opacity, 1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-gray-100{--tw-bg-opacity:1;background-color:rgb(243 244 246 / var(--tw-bg-opacity, 1))}.bg-gray-900{--tw-bg-opacity:1;background-color:rgb(17 24 39 / var(--tw-bg-opacity, 1))}.bg-gray-900\/95{background-color:rgb(17 24 39 / 0.95)}.bg-pink-100{--tw-bg-opacity:1;background-color:rgb(252 231 243 / var(--tw-bg-opacity, 1))}.bg-pink-100\/80{background-color:rgb(252 231 243 / 0.8)}.bg-pink-300{--tw-bg-opacity:1;background-color:rgb(249 168 212 / var(--tw-bg-opacity, 1))}.bg-pink-50{--tw-bg-opacity:1;background-color:rgb(253 242 248 / var(--tw-bg-opacity, 1))}.bg-pink-50\/70{background-color:rgb(253 242 248 / 0.7)}.bg-pink-600{--tw-bg-opacity:1;background-color:rgb(219 39 119 / var(--tw-bg-opacity, 1))}.bg-purple-100{--tw-bg-opacity:1;background-color:rgb(243 232 255 / var(--tw-bg-opacity, 1))}.bg-purple-600{--tw-bg-opacity:1;background-color:rgb(147 51 234 / var(--tw-bg-opacity, 1))}.bg-red-100{--tw-bg-opacity:1;background-color:rgb(254 226 226 / var(--tw-bg-opacity, 1))}.bg-red-600{--tw-bg-opacity:1;background-color:rgb(220 38 38 / var(--tw-bg-opacity, 1))}.bg-rose-100{--tw-bg-opacity:1;background-color:rgb(255 228 230 / var(--tw-bg-opacity, 1))}.bg-rose-200{--tw-bg-opacity:1;background-color:rgb(254 205 211 / var(--tw-bg-opacity, 1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.bg-sky-50{--tw-bg-opacity:1;background-color:rgb(240 249 255 / var(--tw-bg-opacity, 1))}.bg-teal-50{--tw-bg-opacity:1;background-color:rgb(240 253 250 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/80{background-color:rgb(255 255 255 / 0.8)}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.bg-gradient-to-t{background-image:linear-gradient(to top, var(--tw-gradient-stops))}.from-emerald-500{--tw-gradient-from:#10b981 var(--tw-gradient-from-position);--tw-gradient-to:rgb(16 185 129 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-pink-600{--tw-gradient-from:#db2777 var(--tw-gradient-from-position);--tw-gradient-to:rgb(219 39 119 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-purple-950\/85{--tw-gradient-from:rgb(59 7 100 / 0.85) var(--tw-gradient-from-position);--tw-gradient-to:rgb(59 7 100 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-rose-950\/80{--tw-gradient-from:rgb(76 5 25 / 0.8) var(--tw-gradient-from-position);--tw-gradient-to:rgb(76 5 25 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-rose-950\/85{--tw-gradient-from:rgb(76 5 25 / 0.85) var(--tw-gradient-from-position);--tw-gradient-to:rgb(76 5 25 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-purple-950\/20{--tw-gradient-to:rgb(59 7 100 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), rgb(59 7 100 / 0.2) var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-rose-900\/20{--tw-gradient-to:rgb(136 19 55 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), rgb(136 19 55 / 0.2) var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-rose-950\/20{--tw-gradient-to:rgb(76 5 25 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), rgb(76 5 25 / 0.2) var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-green-600{--tw-gradient-to:#16a34a var(--tw-gradient-to-position)}.to-rose-500{--tw-gradient-to:#f43f5e var(--tw-gradient-to-position)}.to-transparent{--tw-gradient-to:transparent var(--tw-gradient-to-position)}.object-cover{object-fit:cover}.p-1{padding:0.25rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.pb-20{padding-bottom:5rem}.pb-3{padding-bottom:0.75rem}.pt-2{padding-top:0.5rem}.pt-6{padding-top:1.5rem}.text-center{text-align:center}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.text-amber-200{--tw-text-opacity:1;color:rgb(253 230 138 / var(--tw-text-opacity, 1))}.text-amber-500{--tw-text-opacity:1;color:rgb(245 158 11 / var(--tw-text-opacity, 1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9 / var(--tw-text-opacity, 1))}.text-blue-600{--tw-text-opacity:1;color:rgb(37 99 235 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105 / var(--tw-text-opacity, 1))}.text-gray-400{--tw-text-opacity:1;color:rgb(156 163 175 / var(--tw-text-opacity, 1))}.text-gray-500{--tw-text-opacity:1;color:rgb(107 114 128 / var(--tw-text-opacity, 1))}.text-gray-600{--tw-text-opacity:1;color:rgb(75 85 99 / var(--tw-text-opacity, 1))}.text-gray-700{--tw-text-opacity:1;color:rgb(55 65 81 / var(--tw-text-opacity, 1))}.text-gray-800{--tw-text-opacity:1;color:rgb(31 41 55 / var(--tw-text-opacity, 1))}.text-gray-900{--tw-text-opacity:1;color:rgb(17 24 39 / var(--tw-text-opacity, 1))}.text-pink-100{--tw-text-opacity:1;color:rgb(252 231 243 / var(--tw-text-opacity, 1))}.text-pink-200{--tw-text-opacity:1;color:rgb(251 207 232 / var(--tw-text-opacity, 1))}.text-pink-500{--tw-text-opacity:1;color:rgb(236 72 153 / var(--tw-text-opacity, 1))}.text-pink-600{--tw-text-opacity:1;color:rgb(219 39 119 / var(--tw-text-opacity, 1))}.text-pink-700{--tw-text-opacity:1;color:rgb(190 24 93 / var(--tw-text-opacity, 1))}.text-pink-800\/80{color:rgb(157 23 77 / 0.8)}.text-pink-900\/90{color:rgb(131 24 67 / 0.9)}.text-purple-700{--tw-text-opacity:1;color:rgb(126 34 206 / var(--tw-text-opacity, 1))}.text-red-600{--tw-text-opacity:1;color:rgb(220 38 38 / var(--tw-text-opacity, 1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.text-rose-950{--tw-text-opacity:1;color:rgb(76 5 25 / var(--tw-text-opacity, 1))}.text-sky-500{--tw-text-opacity:1;color:rgb(14 165 233 / var(--tw-text-opacity, 1))}.text-teal-600{--tw-text-opacity:1;color:rgb(13 148 136 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.opacity-0{opacity:0}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-emerald-500\/25{--tw-shadow-color:rgb(16 185 129 / 0.25);--tw-shadow:var(--tw-shadow-colored)}.shadow-pink-500\/25{--tw-shadow-color:rgb(236 72 153 / 0.25);--tw-shadow:var(--tw-shadow-colored)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.selection\:bg-pink-200 *::selection{--tw-bg-opacity:1;background-color:rgb(251 207 232 / var(--tw-bg-opacity, 1))}.selection\:text-pink-900 *::selection{--tw-text-opacity:1;color:rgb(131 24 67 / var(--tw-text-opacity, 1))}.selection\:bg-pink-200::selection{--tw-bg-opacity:1;background-color:rgb(251 207 232 / var(--tw-bg-opacity, 1))}.selection\:text-pink-900::selection{--tw-text-opacity:1;color:rgb(131 24 67 / var(--tw-text-opacity, 1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.hover\:bg-gray-200:hover{--tw-bg-opacity:1;background-color:rgb(229 231 235 / var(--tw-bg-opacity, 1))}.hover\:bg-gray-800:hover{--tw-bg-opacity:1;background-color:rgb(31 41 55 / var(--tw-bg-opacity, 1))}.hover\:bg-pink-700:hover{--tw-bg-opacity:1;background-color:rgb(190 24 93 / var(--tw-bg-opacity, 1))}.hover\:bg-purple-700:hover{--tw-bg-opacity:1;background-color:rgb(126 34 206 / var(--tw-bg-opacity, 1))}.hover\:bg-red-700:hover{--tw-bg-opacity:1;background-color:rgb(185 28 28 / var(--tw-bg-opacity, 1))}.hover\:bg-white:hover{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.hover\:from-emerald-600:hover{--tw-gradient-from:#059669 var(--tw-gradient-from-position);--tw-gradient-to:rgb(5 150 105 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:from-pink-700:hover{--tw-gradient-from:#be185d var(--tw-gradient-from-position);--tw-gradient-to:rgb(190 24 93 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:to-green-700:hover{--tw-gradient-to:#15803d var(--tw-gradient-to-position)}.hover\:to-rose-600:hover{--tw-gradient-to:#e11d48 var(--tw-gradient-to-position)}.hover\:text-pink-700:hover{--tw-text-opacity:1;color:rgb(190 24 93 / var(--tw-text-opacity, 1))}.focus\:border-pink-500:focus{--tw-border-opacity:1;border-color:rgb(236 72 153 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:bg-blue-600{--tw-bg-opacity:1;background-color:rgb(37 99 235 / var(--tw-bg-opacity, 1))}.group:hover .group-hover\:bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.group:hover .group-hover\:bg-gray-900{--tw-bg-opacity:1;background-color:rgb(17 24 39 / var(--tw-bg-opacity, 1))}.group:hover .group-hover\:bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.group:hover .group-hover\:bg-sky-500{--tw-bg-opacity:1;background-color:rgb(14 165 233 / var(--tw-bg-opacity, 1))}.group:hover .group-hover\:bg-teal-600{--tw-bg-opacity:1;background-color:rgb(13 148 136 / var(--tw-bg-opacity, 1))}.group:hover .group-hover\:bg-gradient-to-tr{background-image:linear-gradient(to top right, var(--tw-gradient-stops))}.group:hover .group-hover\:from-amber-500{--tw-gradient-from:#f59e0b var(--tw-gradient-from-position);--tw-gradient-to:rgb(245 158 11 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.group:hover .group-hover\:via-pink-600{--tw-gradient-to:rgb(219 39 119 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #db2777 var(--tw-gradient-via-position), var(--tw-gradient-to)}.group:hover .group-hover\:to-purple-600{--tw-gradient-to:#9333ea var(--tw-gradient-to-position)}.group:hover .group-hover\:text-pink-600{--tw-text-opacity:1;color:rgb(219 39 119 / var(--tw-text-opacity, 1))}.group:hover .group-hover\:text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}</style></head>
+<body class="relative antialiased selection:bg-pink-200 selection:text-pink-900">
+
+    <!-- Decorative Ambient Background -->
+    <div class="bg-blob w-72 h-72 bg-pink-300 top-[-40px] right-[-60px]"></div>
+    <div class="bg-blob w-80 h-80 bg-rose-200 bottom-[-60px] left-[-60px]"></div>
+
+    <!-- Main Container (Mobile-First Centered Card Layout) -->
+    <main class="relative z-10 max-w-md mx-auto px-4 pt-6 pb-20">
+        
+        <!-- Top Utility Bar -->
+        <div class="flex items-center justify-between mb-4 animate-fade-up">
+            <button onclick="openSettingsModal()" class="flex items-center gap-1.5 text-xs font-semibold text-pink-700 bg-white/80 hover:bg-white px-3 py-2 rounded-full shadow-sm border border-pink-100 transition">
+                <i class="fa-solid fa-sliders"></i>
+                <span>تعديل الروابط والـ QR</span>
+            </button>
+
+            <button onclick="sharePage()" class="flex items-center gap-1.5 text-xs font-semibold text-pink-700 bg-white/80 hover:bg-white px-3 py-2 rounded-full shadow-sm border border-pink-100 transition">
+                <i class="fa-solid fa-share-nodes"></i>
+                <span>مشاركة الصفحة</span>
+            </button>
+        </div>
+
+        <!-- Brand Header & Custom Vector Logo -->
+        <header class="text-center mb-6 animate-fade-up" style="animation-delay: 0.05s;">
+            <!-- Circular Logo Emblem Inspired by Kayan Cosmetic -->
+            <div class="relative w-32 h-32 mx-auto mb-3 rounded-full bg-white shadow-lg border-4 border-pink-200/80 flex flex-col items-center justify-center p-2 overflow-hidden">
+                <!-- SVG Illustration matching Kayan Cosmetic Logo -->
+                <svg viewBox="0 0 200 200" class="w-full h-full">
+                    <defs>
+                        <linearGradient id="pinkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#ec4899"></stop>
+                            <stop offset="100%" stop-color="#be185d"></stop>
+                        </linearGradient>
+                    </defs>
+                    <!-- Soft inner ring -->
+                    <circle cx="100" cy="100" r="92" fill="#fff9fb" stroke="#fbcfe8" stroke-width="2"></circle>
+                    
+                    <!-- Lipstick Icon (Left) -->
+                    <g transform="translate(26, 48)">
+                        <rect x="4" y="28" width="12" height="24" rx="2" fill="#9ca3af"></rect>
+                        <rect x="6" y="16" width="8" height="12" fill="#e5e7eb"></rect>
+                        <path d="M6 16 L6 6 Q10 0 14 6 L14 16 Z" fill="url(#pinkGrad)"></path>
+                    </g>
+
+                    <!-- Makeup Brush Icon (Next to Lipstick) -->
+                    <g transform="translate(46, 45)">
+                        <rect x="5" y="24" width="5" height="30" rx="2" fill="#4b5563"></rect>
+                        <rect x="4.5" y="18" width="6" height="6" fill="#d1d5db"></rect>
+                        <path d="M3 18 Q2 6 7.5 4 Q13 6 12 18 Z" fill="#1f2937"></path>
+                    </g>
+
+                    <!-- Rose Flower (Right) -->
+                    <g transform="translate(142, 46)">
+                        <path d="M12 24 Q12 40 8 48" stroke="#16a34a" stroke-width="2.5" fill="none"></path>
+                        <path d="M12 34 Q20 30 22 36 Q16 40 12 36" fill="#22c55e"></path>
+                        <circle cx="12" cy="15" r="11" fill="#f43f5e"></circle>
+                        <path d="M7 13 Q12 7 17 13 Q15 20 9 19 Z" fill="#fda4af" opacity="0.7"></path>
+                    </g>
+
+                    <!-- Brand Name Text -->
+                    <text x="102" y="102" text-anchor="middle" fill="url(#pinkGrad)" font-family="'Dancing Script', cursive" font-weight="700" font-size="38">Kayan</text>
+                    
+                    <!-- Subtitle inside Logo -->
+                    <text x="100" y="122" text-anchor="middle" fill="#6b7280" font-family="'Poppins', sans-serif" font-size="7.2" font-weight="600">skin care &amp; accessories &amp; make up &amp; more</text>
+                    
+                    <!-- Smile Curve at Bottom -->
+                    <path d="M 74 134 Q 100 152 126 134" stroke="url(#pinkGrad)" stroke-width="3.2" stroke-linecap="round" fill="none"></path>
+                </svg>
+            </div>
+
+            <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight">
+                كيان <span class="text-pink-600 font-en font-bold">| Kayan Cosmetic</span>
+            </h1>
+            <p class="text-sm text-gray-600 mt-1.5 leading-relaxed px-2">
+                مستحضرات تجميل • عناية بالبشرة • إكسسوارات وكل ما يخص جمالك ✨
+            </p>
+        </header>
+
+        <!-- Quick Direct Contact Row (Call & Direct WhatsApp) -->
+        <section class="grid grid-cols-2 gap-3 mb-6 animate-fade-up" style="animation-delay: 0.1s;">
+            <a id="link-call" href="tel:+201068891047" class="flex items-center justify-center gap-2 bg-gradient-to-r from-pink-600 to-rose-500 hover:from-pink-700 hover:to-rose-600 text-white font-bold py-3.5 px-4 rounded-2xl shadow-md shadow-pink-500/25 transition active:scale-95" target="_blank" rel="noopener noreferrer">
+                <i class="fa-solid fa-phone-volume text-base"></i>
+                <span class="text-sm">اتصال مباشر</span>
+            </a>
+
+            <a id="link-wa-direct" href="https://wa.me/201068891047" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-white font-bold py-3.5 px-4 rounded-2xl shadow-md shadow-emerald-500/25 transition active:scale-95">
+                <i class="fa-brands fa-whatsapp text-xl"></i>
+                <span class="text-sm">واتساب مباشر</span>
+            </a>
+        </section>
+
+        <!-- Luxury Beauty & Skincare Visual Gallery -->
+        <section class="mb-7 animate-fade-up" style="animation-delay: 0.12s;">
+            <div class="flex items-center justify-between px-1 mb-2.5">
+                <h2 class="text-xs font-bold text-pink-900/90 uppercase tracking-wider flex items-center gap-1.5">
+                    <i class="fa-solid fa-wand-sparkles text-amber-500"></i>
+                    <span>تشكيلة كيان المميزة</span>
+                </h2>
+                <span class="text-[11px] font-semibold text-pink-600 bg-pink-100/80 px-2.5 py-0.5 rounded-full">أحدث المنتجات</span>
+            </div>
+
+            <!-- Featured 3-Card Cosmetic Bento Grid -->
+            <div class="grid grid-cols-2 gap-2.5">
+                <!-- Card 1: Makeup & Lipsticks (Full Width Top Feature) -->
+                <div class="product-card col-span-2 h-40 bg-pink-100">
+                    <img src="https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&amp;fit=crop&amp;w=800&amp;q=80" onerror="this.onerror=null;this.src='https://placehold.co/800x400/fce7f3/be185d?text=Kayan+Makeup+Collection';" alt="مجموعة ميكاب وأرواج كيان" class="w-full h-full object-cover" loading="lazy">
+                    <div class="absolute inset-0 bg-gradient-to-t from-rose-950/80 via-rose-900/20 to-transparent flex flex-col justify-end p-3.5">
+                        <span class="inline-block w-fit text-[10px] font-bold bg-amber-400/95 text-rose-950 px-2 py-0.5 rounded-full mb-1 shadow-sm">
+                            ✨ ميكاب وأرواج أصلية
+                        </span>
+                        <h3 class="text-white font-extrabold text-sm leading-snug">إطلالة ساحرة تدوم طوال اليوم</h3>
+                        <p class="text-pink-100 text-[11px]">أحدث باليتات الآيشادو، الفاونديشن، وأحمر الشفاه</p>
+                    </div>
+                </div>
+
+                <!-- Card 2: Skincare Creams & Serums -->
+                <div class="product-card h-36 bg-rose-100">
+                    <img src="https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&amp;fit=crop&amp;w=500&amp;q=80" onerror="this.onerror=null;this.src='https://placehold.co/500x400/ffe4e6/be185d?text=Skincare+Serums';" alt="كريمات وسيروم عناية بالبشرة" class="w-full h-full object-cover" loading="lazy">
+                    <div class="absolute inset-0 bg-gradient-to-t from-purple-950/85 via-purple-950/20 to-transparent flex flex-col justify-end p-3">
+                        <h3 class="text-white font-bold text-xs">كريمات وسيروم البشرة</h3>
+                        <p class="text-pink-200 text-[10px] mt-0.5">ترطيب ونضارة فائقة 💧</p>
+                    </div>
+                </div>
+
+                <!-- Card 3: Perfumes & Accessories -->
+                <div class="product-card h-36 bg-pink-100">
+                    <img src="https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&amp;fit=crop&amp;w=500&amp;q=80" onerror="this.onerror=null;this.src='https://placehold.co/500x400/fdf2f8/be185d?text=Beauty+Essentials';" alt="مستحضرات تجميل وإكسسوارات" class="w-full h-full object-cover" loading="lazy">
+                    <div class="absolute inset-0 bg-gradient-to-t from-rose-950/85 via-rose-950/20 to-transparent flex flex-col justify-end p-3">
+                        <h3 class="text-white font-bold text-xs">عناية متكاملة وإكسسوار</h3>
+                        <p class="text-amber-200 text-[10px] mt-0.5">دللي نفسك بأرقى البراندات 🌸</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Social Media & Community Links -->
+        <section class="space-y-3 mb-7 animate-fade-up" style="animation-delay: 0.15s;">
+            <h2 class="text-xs font-bold text-pink-800/80 uppercase tracking-wider px-1 mb-2 flex items-center gap-1.5">
+                <i class="fa-solid fa-sparkles text-pink-500"></i>
+                <span>حساباتنا ومجتمع كيان</span>
+            </h2>
+
+            <!-- WhatsApp Group -->
+            <a id="link-wa-group" href="#set-wa-group" onclick="handleSpecialLink(event, 'waGroup', 'جروب الواتساب')" target="_blank" rel="noopener noreferrer" class="glass-card flex items-center justify-between p-3.5 rounded-2xl group">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl group-hover:bg-emerald-500 group-hover:text-white transition">
+                        <i class="fa-brands fa-whatsapp"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-gray-800 text-sm">جروب الواتساب</h3>
+                        <p class="text-xs text-gray-500">عروض حصرية وتحديثات يومية</p>
+                    </div>
+                </div>
+                <i class="fa-solid fa-chevron-left text-gray-400 group-hover:text-pink-600 transition"></i>
+            </a>
+
+            <!-- WhatsApp Channel -->
+            <a id="link-wa-channel" href="#set-wa-channel" onclick="handleSpecialLink(event, 'waChannel', 'قناة الواتساب')" target="_blank" rel="noopener noreferrer" class="glass-card flex items-center justify-between p-3.5 rounded-2xl group">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-2xl group-hover:bg-teal-600 group-hover:text-white transition">
+                        <i class="fa-solid fa-bullhorn"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-gray-800 text-sm">قناة الواتساب</h3>
+                        <p class="text-xs text-gray-500">تابعي أحدث المنتجات أول بأول</p>
+                    </div>
+                </div>
+                <i class="fa-solid fa-chevron-left text-gray-400 group-hover:text-pink-600 transition"></i>
+            </a>
+
+            <!-- Instagram -->
+            <a id="link-instagram" href="https://www.instagram.com/kayan.cosmatic" target="_blank" rel="noopener noreferrer" class="glass-card flex items-center justify-between p-3.5 rounded-2xl group">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center text-2xl group-hover:bg-gradient-to-tr group-hover:from-amber-500 group-hover:via-pink-600 group-hover:to-purple-600 group-hover:text-white transition">
+                        <i class="fa-brands fa-instagram"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-gray-800 text-sm">إنستجرام (Instagram)</h3>
+                        <p class="text-xs text-gray-500 font-en" dir="ltr">@KAYAN.COSMATIC</p>
+                    </div>
+                </div>
+                <i class="fa-solid fa-chevron-left text-gray-400 group-hover:text-pink-600 transition"></i>
+            </a>
+
+            <!-- TikTok -->
+            <a id="link-tiktok" href="https://www.tiktok.com/@kayancosmetic" target="_blank" rel="noopener noreferrer" class="glass-card flex items-center justify-between p-3.5 rounded-2xl group">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-gray-100 text-gray-900 flex items-center justify-center text-xl group-hover:bg-gray-900 group-hover:text-white transition">
+                        <i class="fa-brands fa-tiktok"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-gray-800 text-sm">تيك توك (TikTok)</h3>
+                        <p class="text-xs text-gray-500 font-en" dir="ltr">@kayancosmetic</p>
+                    </div>
+                </div>
+                <i class="fa-solid fa-chevron-left text-gray-400 group-hover:text-pink-600 transition"></i>
+            </a>
+
+            <!-- Telegram -->
+            <a id="link-telegram" href="https://t.me/KAYANCOSMATIC" target="_blank" rel="noopener noreferrer" class="glass-card flex items-center justify-between p-3.5 rounded-2xl group">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-500 flex items-center justify-center text-2xl group-hover:bg-sky-500 group-hover:text-white transition">
+                        <i class="fa-brands fa-telegram"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-gray-800 text-sm">تليجرام (Telegram)</h3>
+                        <p class="text-xs text-gray-500 font-en" dir="ltr">@KAYANCOSMATIC</p>
+                    </div>
+                </div>
+                <i class="fa-solid fa-chevron-left text-gray-400 group-hover:text-pink-600 transition"></i>
+            </a>
+
+            <!-- Facebook -->
+            <a id="link-facebook" href="https://www.facebook.com/search/top?q=kayan%20cosmetic" target="_blank" rel="noopener noreferrer" class="glass-card flex items-center justify-between p-3.5 rounded-2xl group">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-2xl group-hover:bg-blue-600 group-hover:text-white transition">
+                        <i class="fa-brands fa-facebook-f"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-gray-800 text-sm">فيسبوك (Facebook)</h3>
+                        <p class="text-xs text-gray-500">صفحة كيان الرسمية</p>
+                    </div>
+                </div>
+                <i class="fa-solid fa-chevron-left text-gray-400 group-hover:text-pink-600 transition"></i>
+            </a>
+
+            <!-- Google Maps Location -->
+            <a id="link-maps" href="https://maps.app.goo.gl/rHsjKbsufPLxy1Ai7" target="_blank" rel="noopener noreferrer" class="glass-card flex items-center justify-between p-3.5 rounded-2xl group">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-2xl group-hover:bg-rose-600 group-hover:text-white transition">
+                        <i class="fa-solid fa-location-dot"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-gray-800 text-sm">عنوان المحل على الخريطة</h3>
+                        <p class="text-xs text-gray-500">افتح اللوكيشن على Google Maps</p>
+                    </div>
+                </div>
+                <i class="fa-solid fa-chevron-left text-gray-400 group-hover:text-pink-600 transition"></i>
+            </a>
+        </section>
+
+        <!-- Payment Methods Section (InstaPay & Vodafone Cash) -->
+        <section class="space-y-3 animate-fade-up" style="animation-delay: 0.2s;">
+            <h2 class="text-xs font-bold text-pink-800/80 uppercase tracking-wider px-1 mb-2 flex items-center gap-1.5">
+                <i class="fa-solid fa-wallet text-pink-500"></i>
+                <span>طرق الدفع الإلكتروني (نسخ بضغطة واحدة)</span>
+            </h2>
+
+            <!-- InstaPay Card -->
+            <div class="glass-card p-4 rounded-2xl">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-11 h-11 shrink-0 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center font-en font-extrabold text-sm">
+                            IPN
+                        </div>
+                        <div class="min-w-0">
+                            <h3 class="font-bold text-gray-800 text-sm">إنستا باي (InstaPay)</h3>
+                            <p id="text-instapay" class="text-xs text-purple-700 font-en font-semibold truncate" dir="ltr">elhussieny.mahmoud@instapay</p>
+                        </div>
+                    </div>
+                    <button onclick="copyValue('text-instapay', 'تم نسخ عنوان إنستا باي بنجاح!')" class="shrink-0 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-sm transition active:scale-95 flex items-center gap-1.5">
+                        <i class="fa-regular fa-copy"></i>
+                        <span>نسخ</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Vodafone Cash Card -->
+            <div class="glass-card p-4 rounded-2xl">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 shrink-0 rounded-xl bg-red-100 text-red-600 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-mobile-screen-button"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-gray-800 text-sm">فودافون كاش (Vodafone Cash)</h3>
+                            <p id="text-vfcash" class="text-sm text-red-600 font-en font-bold tracking-wide" dir="ltr">01159058710</p>
+                        </div>
+                    </div>
+                    <button onclick="copyValue('text-vfcash', 'تم نسخ رقم فودافون كاش بنجاح!')" class="shrink-0 bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-sm transition active:scale-95 flex items-center gap-1.5">
+                        <i class="fa-regular fa-copy"></i>
+                        <span>نسخ الرقم</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="text-center mt-8 text-xs text-gray-500">
+            <p class="font-semibold text-pink-700">Kayan Cosmetic © 2026</p>
+            <p class="mt-1">شكراً لثقتك بنا 💖</p>
+        </footer>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-gray-900/95 text-white text-xs font-bold px-5 py-3 rounded-full shadow-xl flex items-center gap-2 transition-all duration-300 opacity-100 translate-y-0">
+        <i class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+        <span id="toast-msg">تم حفظ جميع الروابط بنجاح!</span>
+    </div>
+
+    <!-- Settings & QR Code Generator Modal -->
+    <div id="settings-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 shadow-2xl border border-pink-100">
+            <div class="flex items-center justify-between border-b border-gray-100 pb-3 mb-4">
+                <h3 class="font-extrabold text-gray-900 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles text-pink-600"></i>
+                    <span>تخصيص الروابط وتوليد الباركود</span>
+                </h3>
+                <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Tabs inside Modal -->
+            <div class="grid grid-cols-2 gap-2 bg-pink-50 p-1 rounded-xl mb-4">
+                <button id="tab-qr-btn" onclick="switchModalTab('qr')" class="py-2 text-xs font-bold rounded-lg transition text-gray-600">
+                    1. باركود الصفحة (QR)
+                </button>
+                <button id="tab-links-btn" onclick="switchModalTab('links')" class="py-2 text-xs font-bold rounded-lg hover:text-pink-700 transition bg-white text-pink-700 shadow-sm">
+                    2. تعديل الروابط
+                </button>
+            </div>
+
+            <!-- Tab 1: QR Code Generator -->
+            <div id="panel-qr" class="space-y-4 hidden">
+                <div class="bg-pink-50/70 border border-pink-200/70 rounded-2xl p-3 text-xs text-gray-700 leading-relaxed">
+                    <strong>إزاي تخلي الباركود يفتح الصفحة دي؟</strong><br>
+                    1. ارفع ملف الصفحة مجاناً على موقع <span class="font-en font-bold text-pink-700">Netlify Drop</span> أو <span class="font-en font-bold text-pink-700">Tiiny.host</span>.<br>
+                    2. انسخ اللينك اللي هيطلعلك وحطه هنا، وهنطلعلك صورة الباركود جاهزة للطباعة فوراً!
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">رابط الصفحة بعد الرفع:</label>
+                    <div class="flex gap-2">
+                        <input id="qr-url-input" type="url" dir="ltr" placeholder="https://kayan-cosmetic.netlify.app" class="w-full text-xs font-en border border-gray-300 rounded-xl px-3 py-2.5 focus:outline-none focus:border-pink-500">
+                        <button onclick="generateCustomQR()" class="shrink-0 bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold px-4 rounded-xl transition">
+                            توليد
+                        </button>
+                    </div>
+                </div>
+
+                <!-- QR Display Box -->
+                <div class="flex flex-col items-center justify-center bg-white border-2 border-dashed border-pink-200 rounded-2xl p-4">
+                    <div id="qrcode-container" class="p-2 bg-white rounded-xl" title="https://www.instagram.com/kayan.cosmatic"><canvas width="190" height="190" style="display: none;"></canvas><img src="data:image/png;base64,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" style="display: block;"></div>
+                    <p class="text-[11px] text-gray-500 mt-2 font-semibold">Kayan Cosmetic — امسح الكود للتواصل</p>
+                </div>
+
+                <button onclick="downloadQRImage()" class="w-full bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold py-3 rounded-xl flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-download"></i>
+                    <span>تحميل صورة الباركود (PNG) للطباعة</span>
+                </button>
+            </div>
+
+            <!-- Tab 2: Edit Links -->
+            <div id="panel-links" class="space-y-3">
+                <p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-2.5">
+                    الصق هنا الروابط المباشرة لجروب الواتساب، قناة الواتساب، وفيسبوك عشان تفتح مع العميل بضغطة واحدة:
+                </p>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">رابط جروب الواتساب (Invite Link):</label>
+                    <input id="input-wa-group" type="url" dir="ltr" placeholder="https://chat.whatsapp.com/..." class="w-full text-xs font-en border border-gray-300 rounded-xl px-3 py-2 focus:outline-none focus:border-pink-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">رابط قناة الواتساب (Channel Link):</label>
+                    <input id="input-wa-channel" type="url" dir="ltr" placeholder="https://whatsapp.com/channel/..." class="w-full text-xs font-en border border-gray-300 rounded-xl px-3 py-2 focus:outline-none focus:border-pink-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">رابط صفحة فيسبوك:</label>
+                    <input id="input-facebook" type="url" dir="ltr" value="https://www.facebook.com/search/top?q=kayan%20cosmetic" class="w-full text-xs font-en border border-gray-300 rounded-xl px-3 py-2 focus:outline-none focus:border-pink-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">رابط إنستجرام:</label>
+                    <input id="input-instagram" type="url" dir="ltr" value="https://www.instagram.com/kayan.cosmatic" class="w-full text-xs font-en border border-gray-300 rounded-xl px-3 py-2 focus:outline-none focus:border-pink-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">رابط تيك توك:</label>
+                    <input id="input-tiktok" type="url" dir="ltr" value="https://www.tiktok.com/@kayancosmetic" class="w-full text-xs font-en border border-gray-300 rounded-xl px-3 py-2 focus:outline-none focus:border-pink-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">رابط تليجرام:</label>
+                    <input id="input-telegram" type="url" dir="ltr" value="https://t.me/KAYANCOSMATIC" class="w-full text-xs font-en border border-gray-300 rounded-xl px-3 py-2 focus:outline-none focus:border-pink-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">رابط جوجل ماب:</label>
+                    <input id="input-maps" type="url" dir="ltr" value="https://maps.app.goo.gl/rHsjKbsufPLxy1Ai7" class="w-full text-xs font-en border border-gray-300 rounded-xl px-3 py-2 focus:outline-none focus:border-pink-500">
+                </div>
+
+                <div class="pt-2 flex flex-col gap-2">
+                    <button onclick="saveLinks()" class="w-full bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold py-3 rounded-xl transition">
+                        حفظ التعديلات في الصفحة
+                    </button>
+                    <button onclick="exportUpdatedHTML()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-3 rounded-xl flex items-center justify-center gap-1.5 transition">
+                        <i class="fa-solid fa-file-code"></i>
+                        <span>تحميل ملف الصفحة النهائي (index.html) للرفع</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Default links configuration
+        const defaultConfig = {"waGroup":"","waChannel":"","facebook":"https://www.facebook.com/search/top?q=kayan%20cosmetic","instagram":"https://www.instagram.com/kayan.cosmatic","tiktok":"https://www.tiktok.com/@kayancosmetic","telegram":"https://t.me/KAYANCOSMATIC","maps":"https://maps.app.goo.gl/rHsjKbsufPLxy1Ai7"};
+
+        let currentConfig = { ...defaultConfig };
+
+        // Load saved configuration from localStorage on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                const saved = localStorage.getItem('kayan_cosmetic_links');
+                if (saved) {
+                    currentConfig = { ...defaultConfig, ...JSON.parse(saved) };
+                }
+            } catch (e) {
+                console.warn('Storage unavailable', e);
+            }
+            applyLinksToDOM();
+            populateInputs();
+            
+            // Generate initial QR code using current window URL or placeholder
+            const initialUrl = window.location.href.startsWith('http') 
+                ? window.location.href 
+                : 'https://www.instagram.com/kayan.cosmatic';
+            document.getElementById('qr-url-input').value = initialUrl;
+            renderQRCode(initialUrl);
+        });
+
+        function applyLinksToDOM() {
+            if (currentConfig.waGroup) {
+                document.getElementById('link-wa-group').href = currentConfig.waGroup;
+            }
+            if (currentConfig.waChannel) {
+                document.getElementById('link-wa-channel').href = currentConfig.waChannel;
+            }
+            document.getElementById('link-facebook').href = currentConfig.facebook;
+            document.getElementById('link-instagram').href = currentConfig.instagram;
+            document.getElementById('link-tiktok').href = currentConfig.tiktok;
+            document.getElementById('link-telegram').href = currentConfig.telegram;
+            document.getElementById('link-maps').href = currentConfig.maps;
+        }
+
+        function populateInputs() {
+            document.getElementById('input-wa-group').value = currentConfig.waGroup;
+            document.getElementById('input-wa-channel').value = currentConfig.waChannel;
+            document.getElementById('input-facebook').value = currentConfig.facebook;
+            document.getElementById('input-instagram').value = currentConfig.instagram;
+            document.getElementById('input-tiktok').value = currentConfig.tiktok;
+            document.getElementById('input-telegram').value = currentConfig.telegram;
+            document.getElementById('input-maps').value = currentConfig.maps;
+        }
+
+        // Handle clicks on WhatsApp Group / Channel if user hasn't pasted the invite URL yet
+        function handleSpecialLink(event, key, label) {
+            if (!currentConfig[key] || currentConfig[key].trim() === '') {
+                event.preventDefault();
+                showToast(`من فضلك أضف رابط ${label} من زر "تعديل الروابط" بالأعلى`);
+                openSettingsModal();
+                switchModalTab('links');
+            }
+        }
+
+        // Copy text utility with fallback for iframe environments
+        function copyValue(elementId, successMessage) {
+            const text = document.getElementById(elementId).innerText.trim();
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast(successMessage);
+        }
+
+        // Share Page utility
+        function sharePage() {
+            const shareData = {
+                title: 'Kayan Cosmetic | كيان لمستحضرات التجميل',
+                text: 'تواصلي مع كيان لمستحضرات التجميل والعناية بالبشرة عبر جميع منصاتنا ✨',
+                url: window.location.href
+            };
+
+            if (navigator.share && window.location.href.startsWith('http')) {
+                navigator.share(shareData).catch(() => {});
+            } else {
+                const tempInput = document.createElement('textarea');
+                tempInput.value = window.location.href;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempInput);
+                showToast('تم نسخ رابط الصفحة للمشاركة!');
+            }
+        }
+
+        // Toast notification controller
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            toastMsg.innerText = message;
+            toast.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 3000);
+        }
+
+        // Modal Controls
+        function openSettingsModal() {
+            const modal = document.getElementById('settings-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSettingsModal() {
+            const modal = document.getElementById('settings-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function switchModalTab(tab) {
+            const panelQr = document.getElementById('panel-qr');
+            const panelLinks = document.getElementById('panel-links');
+            const btnQr = document.getElementById('tab-qr-btn');
+            const btnLinks = document.getElementById('tab-links-btn');
+
+            if (tab === 'qr') {
+                panelQr.classList.remove('hidden');
+                panelLinks.classList.add('hidden');
+                btnQr.classList.add('bg-white', 'text-pink-700', 'shadow-sm');
+                btnQr.classList.remove('text-gray-600');
+                btnLinks.classList.remove('bg-white', 'text-pink-700', 'shadow-sm');
+                btnLinks.classList.add('text-gray-600');
+            } else {
+                panelLinks.classList.remove('hidden');
+                panelQr.classList.add('hidden');
+                btnLinks.classList.add('bg-white', 'text-pink-700', 'shadow-sm');
+                btnLinks.classList.remove('text-gray-600');
+                btnQr.classList.remove('bg-white', 'text-pink-700', 'shadow-sm');
+                btnQr.classList.add('text-gray-600');
+            }
+        }
+
+        // Save Links to state & localStorage
+        function saveLinks() {
+            currentConfig = {
+                waGroup: document.getElementById('input-wa-group').value.trim(),
+                waChannel: document.getElementById('input-wa-channel').value.trim(),
+                facebook: document.getElementById('input-facebook').value.trim() || defaultConfig.facebook,
+                instagram: document.getElementById('input-instagram').value.trim() || defaultConfig.instagram,
+                tiktok: document.getElementById('input-tiktok').value.trim() || defaultConfig.tiktok,
+                telegram: document.getElementById('input-telegram').value.trim() || defaultConfig.telegram,
+                maps: document.getElementById('input-maps').value.trim() || defaultConfig.maps
+            };
+
+            try {
+                localStorage.setItem('kayan_cosmetic_links', JSON.stringify(currentConfig));
+            } catch (e) {}
+
+            applyLinksToDOM();
+            showToast('تم حفظ جميع الروابط بنجاح!');
+            closeSettingsModal();
+        }
+
+        // QR Code Rendering
+        function renderQRCode(url) {
+            const container = document.getElementById('qrcode-container');
+            container.innerHTML = '';
+            new QRCode(container, {
+                text: url,
+                width: 190,
+                height: 190,
+                colorDark: '#831843', // Deep cosmetic rose-maroon
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        }
+
+        function generateCustomQR() {
+            const url = document.getElementById('qr-url-input').value.trim();
+            if (!url) {
+                showToast('من فضلك اكتب رابط الصفحة أولاً');
+                return;
+            }
+            renderQRCode(url);
+            showToast('تم تحديث الباركود بنجاح!');
+        }
+
+        // Download QR Code as PNG
+        function downloadQRImage() {
+            const img = document.querySelector('#qrcode-container img');
+            const canvas = document.querySelector('#qrcode-container canvas');
+            let dataUrl = '';
+
+            if (img && img.src) {
+                dataUrl = img.src;
+            } else if (canvas) {
+                dataUrl = canvas.toDataURL('image/png');
+            }
+
+            if (dataUrl) {
+                const a = document.createElement('a');
+                a.href = dataUrl;
+                a.download = 'Kayan-Cosmetic-QR.png';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                showToast('جاري تحميل صورة الباركود...');
+            }
+        }
+
+        // Export standalone HTML file with user's edited links baked in
+        function exportUpdatedHTML() {
+            saveLinks();
+            let htmlContent = document.documentElement.outerHTML;
+            // Bake currentConfig into defaultConfig inside exported HTML
+            const configString = JSON.stringify(currentConfig);
+            htmlContent = htmlContent.replace(
+                /const defaultConfig = \{[\s\S]*?\};/,
+                `const defaultConfig = ${configString};`
+            );
+            const blob = new Blob(['<!DOCTYPE html>\n' + htmlContent], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'index.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('تم تحميل ملف index.html جاهز للرفع!');
+        }
+    </script>
+
+</body></html>
